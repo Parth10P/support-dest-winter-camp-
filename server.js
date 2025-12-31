@@ -1,6 +1,9 @@
-const { Prisma } = require('@prisma/client/extension');
+
+const { PrismaClient } = require('@prisma/client/extension');
 const express = require('express');
 const app = express();
+
+const prisma =new PrismaClient();
 
 app.use(express.json())
 app.get("/",(req,res)=>{
@@ -20,6 +23,35 @@ app.post("/ticket", async(req,res)=>{
 
     return res.status(200).json({"msg":data})
 })
+
+app.get("/ticket",async(req,res)=>{
+    const data = await prisma.ticket.findMany({})
+    res.status(201).json({message:data})
+})
+
+app.put("/ticket/:id",async(res,req)=>{
+    const id = req.params.id;
+    const {name,email} = req.body;
+
+    const data = await prisma.ticket.findMany({
+        where :{id}
+    })
+    if(data){
+        const up = await prisma.ticket.update({
+            where:{id},
+            data:{name,email}
+        })
+        return res.status(201).json({message:up})
+    }
+
+
+})  
+app.delete("/ticket/:id",async(req,res)=>{
+    const data = await prisma.ticket.delete({
+        where:{id}
+    })
+})
+
 
 
 
